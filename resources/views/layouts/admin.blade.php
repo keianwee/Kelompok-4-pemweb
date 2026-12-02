@@ -90,10 +90,21 @@
                 </div>
             @endif
 
+        @if($errors->any())
+            <div class="mb-6 p-4 bg-red-100 border border-red-300 text-red-800 rounded-lg text-sm">
+                <ul class="list-disc pl-5 space-y-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
             @yield('content')
         </main>
     </div>
 
     @stack('scripts')
+    @vite('resources/js/app.js')
 </body>
 </html>
