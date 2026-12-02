@@ -35,9 +35,39 @@ class BookingManagementController extends Controller
 
     public function exportExcel(Request $request)
     {
+        $query = Booking::with(['user', 'room.roomType'])->latest();
+
+        if ($request->room_type_id) {
+            $query->whereHas('room', function ($q) use ($request) {
+                $q->where('room_type_id', $request->room_type_id);
+            });
+        }
+
+        if ($request->month) {
+            $query->where('check_in', 'like', $request->month . '%');
+        }
+
+        $bookings = $query->get()->map(function ($b) {
+            return [
+                'booking_code' => $b->booking_code,
+                'guest_name' => $b->user?->name,
+                'guest_email' => $b->user?->email,
+                'room_type' => $b->room?->roomType?->name,
+                'room_number' => $b->room?->room_number,
+                'check_in' => $b->check_in,
+                'check_out' => $b->check_out,
+                'total_nights' => $b->total_nights,
+                'total_price' => $b->total_price,
+                'status' => strtoupper($b->status),
+            ];
+        });
+
         $timestamp = now()->format('Y-m-d_H-i-s');
-        $filename = "Laporan-Reservasi-HotelCalifornia_{$timestamp}.xlsx";
-        return Excel::download(new BookingsExport($request->room_type_id, $request->month), $filename);
+
+        return response()->json([
+            'filename' => "Laporan-Reservasi-HotelCalifornia_{$timestamp}.xlsx",
+            'bookings' => $bookings,
+        ]);
     }
 
     public function exportPdf(Request $request)
