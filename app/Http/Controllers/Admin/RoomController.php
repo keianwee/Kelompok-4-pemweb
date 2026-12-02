@@ -13,37 +13,38 @@ class RoomController extends Controller
     {
         $rooms = Room::with('roomType')->orderBy('room_number')->get();
         $roomTypes = RoomType::orderBy('name')->get();
+
         return view('admin.rooms.index', compact('rooms', 'roomTypes'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $data = $request->validate([
             'room_type_id' => 'required|exists:room_types,id',
             'room_number' => 'required|string|max:20|unique:rooms,room_number',
             'floor' => 'nullable|integer|min:1',
             'status' => 'required|in:available,occupied,maintenance',
         ]);
 
-        Room::create($validated);
+        Room::create($data);
 
         return redirect()->route('admin.rooms.index')
-            ->with('success', 'Unit kamar berhasil ditambahkan.');
+            ->with('success', 'Nomor kamar ' . $data['room_number'] . ' berhasil ditambahkan.');
     }
 
     public function update(Request $request, Room $room)
     {
-        $validated = $request->validate([
+        $data = $request->validate([
             'room_type_id' => 'required|exists:room_types,id',
             'room_number' => 'required|string|max:20|unique:rooms,room_number,' . $room->id,
             'floor' => 'nullable|integer|min:1',
             'status' => 'required|in:available,occupied,maintenance',
         ]);
 
-        $room->update($validated);
+        $room->update($data);
 
         return redirect()->route('admin.rooms.index')
-            ->with('success', 'Unit kamar berhasil diperbarui.');
+            ->with('success', 'Status kamar ' . $room->room_number . ' berhasil diperbarui.');
     }
 
     public function destroy(Room $room)
@@ -52,9 +53,10 @@ class RoomController extends Controller
             return back()->with('error', 'Kamar tidak dapat dihapus karena masih memiliki reservasi aktif.');
         }
 
+        $roomNumber = $room->room_number;
         $room->delete();
 
         return redirect()->route('admin.rooms.index')
-            ->with('success', 'Unit kamar berhasil dihapus.');
+            ->with('success', 'Unit kamar ' . $roomNumber . ' berhasil dihapus.');
     }
 }

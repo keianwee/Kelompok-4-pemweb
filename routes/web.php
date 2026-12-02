@@ -39,6 +39,10 @@ Route::middleware(['auth', 'role:guest'])->prefix('guest')->name('guest.')->grou
     Route::get('/bookings/create', [GuestController::class, 'createBooking'])->name('bookings.create');
     Route::post('/bookings', [GuestController::class, 'storeBooking'])->name('bookings.store');
     Route::get('/my-bookings', [GuestController::class, 'myBookings'])->name('bookings.index');
+
+    // Fitur Pembayaran QRIS (Simulasi)
+    Route::get('/bookings/{booking}/payment', [GuestController::class, 'payment'])->name('bookings.payment');
+    Route::post('/bookings/{booking}/confirm-payment', [GuestController::class, 'confirmPayment'])->name('bookings.confirmPayment');
 });
 
 // Area Manajemen / Admin (Back Office)

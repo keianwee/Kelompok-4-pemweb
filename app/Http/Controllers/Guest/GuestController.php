@@ -86,7 +86,7 @@ class GuestController extends Controller
         $roomType   = RoomType::findOrFail($validated['room_type_id']);
         $totalPrice = $nights * $roomType->price_per_night;
 
-        Booking::create([
+        $booking = Booking::create([
             'booking_code' => 'HC-' . strtoupper(Str::random(6)),
             'user_id'      => auth()->id(),
             'room_id'      => $availableRoom->id,
@@ -101,10 +101,53 @@ class GuestController extends Controller
         $availableRoom->update(['status' => 'occupied']);
 
         return redirect()
-            ->route('guest.bookings.index')
-            ->with('success', 'Reservasi berhasil dibuat! Silakan unduh invoice PDF Anda.');
+            ->route('guest.bookings.payment', $booking->id)
+            ->with('success', 'Reservasi berhasil dibuat! Silakan selesaikan pembayaran QRIS di bawah ini.');
+        }
+        public function payment(Booking $booking)
+    {
+        if ($booking->user_id !== auth()->id()) {
+            abort(403, 'Anda tidak memiliki akses ke halaman pembayaran ini.');
+        }
+
+        if ($booking->status !== 'pending') {
+            return redirect()
+                ->route('guest.bookings.index')
+                ->with('info', 'Reservasi ini sudah dibayar atau tidak memerlukan pembayaran lagi.');
+        }
+
+        $booking->load(['user', 'room.roomType']);
+
+        $qrPayload = "HOTEL-CALIFORNIA|{$booking->booking_code}|IDR-{$booking->total_price}";
+        $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=' . urlencode($qrPayload);
+
+        return view('guest.payment', compact('booking', 'qrUrl', 'qrPayload'));
     }
 
+    public function confirmPayment(Booking $booking)
+    {
+        if ($booking->user_id !== auth()->id()) {
+            abort(403, 'Anda tidak memiliki akses ke reservasi ini.');
+        }
+
+        if ($booking->status !== 'pending') {
+            return redirect()
+                ->route('guest.bookings.index')
+                ->with('info', 'Status reservasi sudah diperbarui sebelumnya.');
+        }
+
+        $booking->update([
+            'status' => 'confirmed',
+        ]);
+
+        if ($booking->room && $booking->room->status !== 'occupied') {
+            $booking->room->update(['status' => 'occupied']);
+        }
+
+        return redirect()
+            ->route('guest.bookings.index')
+            ->with('success', "Pembayaran QRIS untuk reservasi {$booking->booking_code} berhasil dikonfirmasi! Status reservasi Anda kini CONFIRMED.");
+    }
     public function downloadInvoice(Booking $booking)
     {
         if (auth()->user()->role !== 'admin' && $booking->user_id !== auth()->id()) {

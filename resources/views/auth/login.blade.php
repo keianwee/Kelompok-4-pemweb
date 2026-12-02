@@ -19,7 +19,7 @@
             @csrf
             <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" required placeholder="contoh: raka.tamu@gmail.com"
+                <input type="email" name="email" value="{{ old('email') }}" required placeholder="contoh: andi@gmail.com"
                     class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:border-amber-600 text-sm">
             </div>
             <div>
@@ -33,9 +33,7 @@
         </form>
 
         <div class="mt-6 pt-5 border-t border-stone-100 text-xs text-slate-500 space-y-1">
-            <p class="font-semibold text-slate-700">Akun Demo Cepat (Password: <code class="bg-stone-100 px-1 rounded">password123</code>):</p>
-            <p>• Admin: <span class="text-amber-700">budi.admin@hotel.com</span></p>
-            <p>• Tamu: <span class="text-amber-700">raka.tamu@gmail.com</span></p>
+            <p>Contact Person: <span class="text-amber-700">budi.admin@hotel.com</span></p>
         </div>
     </div>
 </div>

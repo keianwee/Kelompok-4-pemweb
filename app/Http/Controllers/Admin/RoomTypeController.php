@@ -12,6 +12,7 @@ class RoomTypeController extends Controller
     public function index()
     {
         $roomTypes = RoomType::withCount('rooms')->latest()->get();
+
         return view('admin.room_types.index', compact('roomTypes'));
     }
 
@@ -61,6 +62,7 @@ class RoomTypeController extends Controller
             if ($roomType->image && Storage::disk('public')->exists($roomType->image)) {
                 Storage::disk('public')->delete($roomType->image);
             }
+
             $validated['image'] = $request->file('image')->store('room-types', 'public');
         }
 
