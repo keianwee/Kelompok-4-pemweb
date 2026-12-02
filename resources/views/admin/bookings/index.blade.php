@@ -21,7 +21,11 @@
             </div>
         </div>
         <div class="flex gap-2">
-            <button type="submit" formaction="{{ route('admin.bookings.export-excel') }}" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium px-4 py-2.5 rounded-xl transition">
+            <button
+                type="button"
+                id="exportExcelBtn"
+                data-url="{{ route('admin.bookings.export-excel') }}"
+                class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium px-4 py-2.5 rounded-xl transition">
                 Download Excel (.xlsx)
             </button>
             <button type="submit" formaction="{{ route('admin.bookings.export-pdf') }}" class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-medium px-4 py-2.5 rounded-xl transition">
